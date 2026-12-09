@@ -1,0 +1,24 @@
+{
+  "bothArchivesIntact": true,
+  "entryAtRoot": true,
+  "sourceAndLockfile": true,
+  "preRenderedDashboard": true,
+  "seo": [
+    "canonical",
+    "meta description",
+    "social tags",
+    "JSON-LD",
+    "sitemap",
+    "robots",
+    "one H1",
+    "local asset references"
+  ],
+  "securityHeaders": [
+    "X-Frame-Options",
+    "X-Content-Type-Options",
+    "Referrer-Policy",
+    "Permissions-Policy",
+    "Strict-Transport-Security",
+    "Content-Security-Policy"
+  ]
+}

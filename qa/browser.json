@@ -1,0 +1,69 @@
+{
+  "browser": "143.0.7499.0",
+  "widths": [
+    {
+      "width": 320,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 360,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 375,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 390,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 412,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 768,
+      "cls": 0,
+      "signInLines": 1
+    },
+    {
+      "width": 1280,
+      "cls": 0,
+      "signInLines": 1
+    }
+  ],
+  "flows": [
+    "seven viewport widths, populated first load, six decisions, zero measured initial CLS",
+    "horizons, all five scenarios, service-level preview and committed buffer",
+    "SKU filtering, keyboard chart tooltip, intermittent SKU leaderboard",
+    "profile, sign-in dialog, CSV export",
+    "all three real CSV files, transactional rejection, no report-upload POST",
+    "aggregate-only POST, exact audit JSON, honest offline fallback",
+    "restore default demo and controls"
+  ],
+  "workerColdMs": [
+    14,
+    17.8,
+    20.4,
+    15.2,
+    14.1,
+    16.4,
+    17
+  ],
+  "uploadMs": [
+    17.8
+  ],
+  "errors": [],
+  "largeCsv": {
+    "rows": 100000,
+    "skuGroups": 6,
+    "importAndFirstPlanMs": 467,
+    "fullRefitAfterImportMs": 3.199999999254942,
+    "subsequentPlanMs": 0.19999999925494194
+  }
+}

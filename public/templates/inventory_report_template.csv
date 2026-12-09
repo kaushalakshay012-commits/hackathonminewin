@@ -1,2 +1,0 @@
-as_of_date,sku_id,location_id,on_hand_units,safety_stock_units,supplier_lead_time_days,open_order_units,next_receipt_date,next_receipt_units,unit_cost
-2026-12-09,SKU-100,PUNE-01,1960,1200,14,400,2026-12-14,350,14
