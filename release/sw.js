@@ -1,4 +1,4 @@
-const CACHE_NAME = "mydpyojana-v2.3.0";
+const CACHE_NAME = "mydpyojana-v2.4.2-c5ba482a0eafbbd7";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -6,12 +6,26 @@ const CORE_ASSETS = [
   "/icon-192.png",
   "/favicon.png",
   "/favicon.svg",
+  "/assets/display-regular.woff",
+  "/assets/display-bold.woff",
+  "/guide/",
+  "/developer/",
+  "/disclaimer/",
+  "/hi/guide/",
+  "/hi/developer/",
+  "/hi/disclaimer/",
+
+  "/assets/plan-deva.woff",
+  "/assets/plan-deva-bold.woff",
+  "/assets/plan-latin.woff",
+  "/assets/plan-latin-bold.woff",
+  "/assets/netlify-identity-CTi21O6E.js",
   "/manifest.webmanifest",
   "/templates/hda.csv",
   "/templates/inventory.csv",
   "/templates/finance.csv",
-  "/assets/index-3neV3wc3.css",
-  "/assets/index-aY3gx2I3.js",
+  "/assets/workspace-ee49e070bb.css",
+  "/assets/workspace-8e666698cb.js",
   "/assets/planning.worker-IwDKPJt1.js",
 ];
 
@@ -54,7 +68,7 @@ self.addEventListener("notificationclick", (event) => {
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
         for (const client of clientList) {
-          if ("focus" in client) {
+          if ("focus" in client && ["/", "/index.html"].includes(new URL(client.url).pathname)) {
             client.postMessage({
               type: "OPEN_SKU_DECISION",
               skuKey,
