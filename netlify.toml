@@ -1,5 +1,5 @@
 [build]
-  # Serves the prebuilt v2.1.0 release bundle (see release/). To build from src/ instead,
+  # Serves the prebuilt v2.0 release bundle (see release/). To build from src/ instead,
   # restore: publish = "dist", command = "npm run build", functions = "netlify/functions".
   publish = "release/dist"
   command = "cd release && node scripts/publish.mjs"
