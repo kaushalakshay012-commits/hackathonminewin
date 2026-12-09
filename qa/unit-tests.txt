@@ -1,0 +1,33 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mydpyojana-competition@2.0.0 test
+> node --import tsx --test tests/*.test.ts
+
+✔ 365 calendar rows, six independent daily series, one financial guardrail (22.147365ms)
+✔ first plan populated, chart, funded and deferred actions (0.549827ms)
+✔ 14, 30, 90 and 365 days aggregate correct window and interval (19.86568ms)
+✔ prior-only prediction; all scores independently reproduced on final 28 days (7.596963ms)
+✔ future sales cannot leak into fits (9.82342ms)
+✔ intermittent eligibility and all-zero holdout scores (0.707601ms)
+✔ seasonal repeats the final week, linear model stable on constant, SBA closed form (1.271233ms)
+✔ safety uses selected holdout RMSE and demand rate for every service quantile (8.883825ms)
+✔ capital changes purchasing, preserves demand and allocates whole lots within net cap (6.384589ms)
+✔ surge ends after day 14, delay moves receipts, crunch applies before reserve, compound combines (7.74522ms)
+✔ each inventory projection balances daily flows, including credited PO receipts (0.295512ms)
+✔ apply, restore, incomplete/failed uploads leave valid session intact (6.276618ms)
+✔ short history yields forecast but no fabricated interval or buffer (0.754208ms)
+✔ missing day, duplicate key, bad ISO date, wrong header and invalid money rejected (5.870018ms)
+✔ CSV quoting, BOM, diagnostics, UTF-8 and caps (47.390974ms)
+✔ formula-leading cells are neutralized on import and export (4.350742ms)
+✔ AI uses numeric allowlist, blocks any extra keys, strings, nested rows (0.557049ms)
+✔ AI function validates origin, content, schema and stream length without upstream calls (6.975283ms)
+✔ localized dates, grammar and every greeting boundary (4.75631ms)
+✔ bundled SDK pathway sends exactly the approved numerical summary to a local provider fixture (63.115783ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 830.469865
