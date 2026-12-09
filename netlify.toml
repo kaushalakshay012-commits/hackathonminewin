@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+
+# Send any unknown path to the coming soon page instead of a 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
