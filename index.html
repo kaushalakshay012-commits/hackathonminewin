@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyDP Yojana — Coming Soon</title>
+  <meta name="description" content="A tool built for the hackathon. Launching soon." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --fg: #f2efe8;
+      --muted: #8d8a83;
+      --accent: #ffb347;
+      --line: rgba(242, 239, 232, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      background-position: center;
+    }
+    .glow {
+      position: fixed;
+      inset: auto -20vmax -40vmax auto;
+      width: 70vmax; height: 70vmax;
+      background: radial-gradient(circle, rgba(255,179,71,0.25), transparent 60%);
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    @keyframes drift { to { transform: translate(-10vmax, -8vmax); } }
+    header, footer {
+      padding: 1.5rem clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem clamp(1.5rem, 5vw, 4rem);
+      max-width: 1100px;
+      position: relative;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(255,179,71,0.6);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 10px rgba(255,179,71,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,179,71,0); }
+    }
+    h1 {
+      font-size: clamp(3rem, 11vw, 8.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+    h1 em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--fg);
+    }
+    p.lead {
+      margin-top: 2rem;
+      max-width: 34rem;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    p.lead strong { color: var(--fg); font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) {
+      .glow, .dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <header>
+    <span>MyDP Yojana</span>
+    <span>Hackathon Build</span>
+  </header>
+  <main>
+    <span class="tag"><span class="dot"></span>Building right now</span>
+    <h1>Coming<br /><em>soon.</em></h1>
+    <p class="lead">
+      We're putting together a <strong>tool for the hackathon</strong>.
+      Check back shortly to see what we've built.
+    </p>
+  </main>
+  <footer>
+    <span>mydpyojana.com</span>
+    <span>&copy; <span id="y">2026</span></span>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
