@@ -1,0 +1,4 @@
+period_date,sku_id,location_id,actual_sales_units,available_to_sell_units,stockout_flag,promotion_index
+2026-12-01,SKU-100,PUNE-01,142,,0,1
+2026-12-02,SKU-100,PUNE-01,136,,0,1
+2026-12-03,SKU-100,PUNE-01,118,118,1,1

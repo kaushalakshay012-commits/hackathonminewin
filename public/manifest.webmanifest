@@ -1,0 +1,12 @@
+{
+  "name": "MyDpYojana.com",
+  "short_name": "MyDpYojana",
+  "description": "Daily demand planning and safety-stock decision support.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf9fc",
+  "theme_color": "#21183d",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
