@@ -1,0 +1,7 @@
+"sku_id","sku_name","location_id","on_hand_qty","on_order_qty","current_safety_stock","lead_time_days","lead_time_std_days","unit_cost","selling_price","moq","as_of_date","next_receipt_date","next_receipt_units"
+"SKU-01","Premium tea · 250 g","Pune","310","140","110","5","1.1","72","112","24","2026-12-09","2026-12-12","140"
+"SKU-02","Filter coffee · 500 g","Bengaluru","265","100","75","6","1.6","162","249","12","2026-12-09","2026-12-13","100"
+"SKU-03","Oat drink · 1 L","Mumbai","195","90","90","4","0.8","84","135","18","2026-12-09","2026-12-11","90"
+"SKU-04","Hand wash · 500 ml","Pune","250","60","55","8","1.4","61","99","24","2026-12-09","2026-12-15","60"
+"SKU-05","Packing tape · 48 mm","Nashik","105","45","35","5","0.7","31","48","12","2026-12-09","2026-12-12","45"
+"SKU-06","Pump seal · spare","Nashik","8","0","6","12","3.5","290","525","2","2026-12-09","2026-12-19","0"
