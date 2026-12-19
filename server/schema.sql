@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, username TEXT NOT NULL, company TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('user','owner')), disabled INTEGER NOT NULL DEFAULT 0, premium_until BIGINT NOT NULL DEFAULT 0, payment_state TEXT NOT NULL DEFAULT 'not recorded');
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, expires BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS invites (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, username TEXT NOT NULL, company TEXT NOT NULL, expires BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id), feature TEXT NOT NULL, status TEXT NOT NULL, created BIGINT NOT NULL, notified INTEGER NOT NULL DEFAULT 0, decision_at BIGINT);
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending ON requests(account_id) WHERE status='pending';
+CREATE TABLE IF NOT EXISTS policies (feature TEXT PRIMARY KEY, gated INTEGER NOT NULL CHECK(gated IN (0,1)));
+CREATE TABLE IF NOT EXISTS audit (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, created BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, count INTEGER NOT NULL, expires BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
+CREATE INDEX IF NOT EXISTS invites_expiry ON invites(expires);

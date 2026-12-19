@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node --import tsx scripts/prerender.tsx",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "owner-hash": "node server/owner-setup.mjs"
   },
   "dependencies": {
     "@netlify/database": "^2.0.6",

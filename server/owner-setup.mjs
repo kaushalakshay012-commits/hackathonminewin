@@ -1,0 +1,10 @@
+import {passwordHash} from './core.mjs';
+import {createInterface} from 'node:readline/promises';
+import {Writable} from 'node:stream';
+const output=new Writable({write(c,e,cb){cb()}});
+if(!process.stdin.isTTY)throw Error('Run interactively in a private terminal.');
+const rl=createInterface({input:process.stdin,output,terminal:true});
+process.stdout.write('Choose a NEW administrator password (14–128 chars): ');
+const p=await rl.question('');process.stdout.write('\nConfirm password: ');const q=await rl.question('');rl.close();process.stdout.write('\n');
+if(p!==q)throw Error('Passwords do not match.');
+console.log('Set OWNER_PASSWORD_HASH as a secret in Netlify Functions environment:\n'+await passwordHash(p));

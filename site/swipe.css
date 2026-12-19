@@ -1,0 +1,15 @@
+.swipe-bar{display:none}
+@media(max-width:740px){
+body:has(#workspace:not([hidden])){height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body:has(#workspace:not([hidden]))>.top{flex:none;position:relative;top:auto}
+#workspace:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;height:auto;overflow:hidden;background:#f5f0e6}
+#workspace .sidebar{flex:none;display:none}
+#workspace main{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:10px 12px 0}
+#workspace .crumb{display:none}
+#workspace .guest-banner{flex:none;margin:0 0 5px;font-size:12px}
+.swipe-bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;background:#142b43;color:#fff;border-radius:12px;padding:4px 8px;margin-bottom:8px}
+.swipe-bar button{min-width:44px;min-height:44px;border:1px solid #81958d;background:#2f6f4e;color:white;font-size:26px;border-radius:8px;padding:0;line-height:1}
+.swipe-bar button:disabled{opacity:.35}.swipe-bar span{text-align:center;font-size:14px;font-weight:600}
+#content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+#content .table-wrap,#content .tool-tabs{touch-action:pan-x pan-y}
+}

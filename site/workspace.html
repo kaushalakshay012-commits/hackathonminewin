@@ -8,31 +8,30 @@
 <title>MyDPYojana | Demand Planning Service Desk</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
-<script defer src="engine.js"></script><script defer src="storage.js"></script><script defer src="catalog.js"></script><script defer src="guest.js"></script><script defer src="planner.js"></script><script defer src="planner-ui.js"></script><script defer src="app.js"></script>
+<script defer src="engine.js"></script><script defer src="storage.js"></script><script defer src="catalog.js"></script><script defer src="guest.js"></script><script defer src="planner.js"></script><script defer src="planner-ui.js"></script><script defer src="access.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="swipe.css">
+<script defer src="swipe.js"></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><span class="mark">DP</span><span>MyDPYojana<small>Demand planning service desk</small></span></a>
-  <div class="topright"><span id="account" class="account" hidden></span><button id="projectSwitch" class="quiet" hidden>Projects</button><button id="signOut" class="quiet" hidden>Close profile</button></div>
+  <div class="topright"><span id="premiumStatus" class="account" hidden></span><span id="account" class="account" hidden></span><button id="projectSwitch" class="quiet" hidden>Projects</button><button id="signOut" class="quiet" hidden>Close profile</button></div>
 </header>
 <section id="entry" class="entry premium-entry" data-mode="landing">
   <div class="entry-layout">
     <div id="landingIntro" class="landing-intro">
       <div class="intro-content">
-        <h1>Made for demand planners <span>with trust and authenticity.</span></h1>
-        <p class="hero-description">The service desk built exclusively for demand planners. Prioritize your day, diagnose forecast exceptions and resolve planning issues in a familiar Excel-style workspace.</p>
+        <h1>Your demand planning.<br><span>In one place.</span></h1>
+        <p class="hero-description">A focused workspace to organize daily priorities, manage service tickets, diagnose forecast exceptions and track planning milestones.</p>
+        <p class="login-tagline">Made for demand planners with trust and authenticity.</p>
       </div>
-      <section class="pricing-card">
-        <div class="pricing-top"><div><h2>One connected planning workspace</h2><p>From the first forecast issue to the final resolution.</p></div></div>
-        <ul class="premium-features"><li>Daily priorities &amp; quick tickets</li><li>Forecast diagnostics &amp; exceptions</li><li>Planning cycle, NPI &amp; PIPO tracking</li><li>Excel-compatible CSV workflows</li></ul>
-      </section>
     </div>
     <div class="entry-card">
       <div id="loginPanel">
-        <div class="entry-heading"><h2>Welcome to MyDPYojana</h2><p id="loginDescription">Choose a username for this browser.</p></div>
+        <div class="entry-heading"><h2>Open your workspace</h2><p id="loginDescription">Create or open a local profile.</p></div>
         <button id="guestMode" type="button" class="secondary wide guest-button"><span>Continue as guest</span><span aria-hidden="true">→</span></button>
         <p class="guest-note">No details required. Guest work is temporary.</p>
-        <p class="divider-label">Or use a saved browser profile</p>
+        <a class="primary wide verified-link" href="account.html">Verified account login / register</a><p class="divider-label">Or open an existing local profile</p>
         <div class="profile-modes" role="group" aria-label="Profile options">
           <button type="button" id="createMode" aria-pressed="true" disabled>New profile</button>
           <button type="button" id="openMode" aria-pressed="false" disabled>Open profile</button>
@@ -49,7 +48,7 @@
           <button id="continueProfile" class="primary wide" type="submit" disabled><span id="primaryLabel">Create profile</span><span aria-hidden="true">→</span></button>
         </form>
         <p class="storage-note">Saved only in this browser. Use a private device. Email isn’t verified.</p>
-        <p class="privacy-link"><a href="privacy.html">Privacy &amp; data use</a></p>
+        <p class="privacy-link"><a href="privacy.html">Privacy &amp; data use</a> · <a class="admin-link" href="/admin">Administrator login</a></p>
       </div>
       <div id="projectPanel" hidden>
         <div class="entry-heading"><h1>Your projects</h1><p>Open a project or create one to get started.</p></div>
