@@ -10,14 +10,14 @@ let user,project,projects=[],tickets=[],view='day',edit=null,selected=null,epoch
 const message=s=>{$('authMessage').textContent=s};
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6500)}
 const fail=e=>toast(e?.message||'Request failed. Try again.');
-async function rpc(name,args={}){if(!user)throw Error('Open your local profile first.');return LocalProfiles.call(user.id,name,args)}
+async function rpc(name,args={}){if(!user)throw Error('Open your local profile first.');return user.guest?GuestWorkspace.call(user.id,name,args):LocalProfiles.call(user.id,name,args)}
 function bind(id,event,fn){$(id).addEventListener(event,e=>{Promise.resolve().then(()=>fn(e)).catch(fail)})}
 async function busy(fn){if(loading)return;loading=true;document.body.setAttribute('aria-busy','true');try{return await fn()}finally{loading=false;document.body.removeAttribute('aria-busy')}}
-function clearWorkspace(){resetPlannerState();dayFilter='';project=null;tickets=[];selected=null;edit=null;for(const id of ['ticketDialog','detailDialog'])if($(id).open)$(id).close();$('workspace').hidden=true;$('content').innerHTML='';$('projectName').textContent='';$('projectApp').textContent='';$('crumbProject').textContent='';}
-function showLogin(){clearWorkspace();projects=[];user=null;epoch++;$('entry').hidden=false;$('entry').dataset.mode='landing';$('landingIntro').hidden=false;$('loginPanel').hidden=false;$('projectPanel').hidden=true;$('account').hidden=true;$('account').textContent='';$('projectSwitch').hidden=true;$('signOut').hidden=true;$('projectList').innerHTML='';}
+function clearWorkspace(){resetPlannerState();dayFilter='';project=null;tickets=[];selected=null;edit=null;for(const id of ['ticketDialog','detailDialog'])if($(id).open)$(id).close();$('formBody').replaceChildren();$('detailBody').replaceChildren();$('workspace').hidden=true;$('content').innerHTML='';$('projectName').textContent='';$('projectApp').textContent='';$('crumbProject').textContent='';}
+function showLogin(){if(user?.guest)GuestWorkspace.end(user.id);clearWorkspace();projects=[];user=null;document.body.removeAttribute('data-session');$('guestBanner').hidden=true;epoch++;$('entry').hidden=false;$('entry').dataset.mode='landing';$('landingIntro').hidden=false;$('loginPanel').hidden=false;$('projectPanel').hidden=true;$('account').hidden=true;$('account').textContent='';$('projectSwitch').hidden=true;$('signOut').hidden=true;$('projectList').innerHTML='';}
 function showProjects(){clearWorkspace();$('entry').hidden=false;$('entry').dataset.mode='projects';$('landingIntro').hidden=true;$('loginPanel').hidden=true;$('projectPanel').hidden=false;$('account').hidden=false;displayProfile();$('projectSwitch').hidden=false;$('signOut').hidden=false;renderProjects();}
 async function refreshProjects(){let e=epoch;const rows=await rpc('list_projects');if(e!==epoch||!user)return;projects=rows;renderProjects()}
-function renderProjects(){let q=$('projectSearch').value.toLowerCase();let a=projects.filter(p=>p.name.toLowerCase().includes(q));$('projectList').innerHTML=a.length?a.map(p=>'<button class="project-item" data-project="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(p.app)+' · '+esc(p.role)+'</small></button>').join(''):'<p class="muted">No matching projects. Create one or request access.</p>';}
+function renderProjects(){let q=$('projectSearch').value.toLowerCase();let a=projects.filter(p=>p.name.toLowerCase().includes(q));$('projectList').innerHTML=a.length?a.map(p=>'<button class="project-item" data-project="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(p.app)+' · '+esc(user?.guest?'Guest':p.role)+'</small></button>').join(''):'<p class="muted">'+(user?.guest?'No matching projects. Create one.':'No matching projects. Create one or request access.')+'</p>';}
 let entryMode='create',profileReady=false;
 function selectMode(mode){
  entryMode=mode;
@@ -41,11 +41,25 @@ async function boot(){
  }catch(e){message(e.message)}
 }
 function displayProfile(){
+ const guest=!!user.guest;document.body.dataset.session=guest?'guest':'profile';$('account').textContent=guest?'Guest':'@'+user.username;$('signOut').textContent=guest?'Close guest':'Close profile';$('projectStorageNote').textContent=guest?'Guest projects are temporary and separate from saved profiles.':'Projects and memberships stay in this browser.';$('guestBanner').hidden=!guest;
+ document.querySelectorAll('[data-profile-only]').forEach(el=>el.hidden=guest);
+ if(guest){$('profileSummary').textContent='';$('editCompany').value='';$('editEmail').value='';return}
  $('account').textContent='@'+user.username;
  $('profileSummary').textContent='@'+user.username+' · '+user.company;
  $('editCompany').value=user.company;
  $('editEmail').value=user.email;
 }
+$('guestMode').onclick=async()=>{
+ if(loading)return;
+ $('guestMode').disabled=true;
+ try{await busy(async()=>{
+  const g=GuestWorkspace.start();epoch++;user=g.user;
+  $('loginForm').reset();message('');showProjects();await refreshProjects();await openProject(g.projectId);window.scrollTo(0,0);
+ })}catch(err){showLogin();message(err.message||'Could not open a guest workspace.')}
+ finally{$('guestMode').disabled=false}
+};
+// Browsers show their own warning if a changed guest session would be lost.
+window.addEventListener('beforeunload',e=>{if(user?.guest&&GuestWorkspace.hasWork()){e.preventDefault();e.returnValue=''}});
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();
  if(!profileReady||loading)return;
@@ -69,7 +83,7 @@ $('loginForm').onsubmit=async e=>{
 };
 $('profileForm').onsubmit=async e=>{
  e.preventDefault();
- if(!user||loading)return;
+ if(!user||user.guest||loading)return;
  try{await busy(async()=>{
    user=await LocalProfiles.change(user.id,$('editCompany').value,$('editEmail').value);
    displayProfile();$('profileEdit').open=false;toast('Profile updated in this browser.');
@@ -77,7 +91,8 @@ $('profileForm').onsubmit=async e=>{
 };
 $('signOut').onclick=()=>{
  if(loading)return;
- showLogin();selectMode('open');
+ const guest=!!user?.guest;if(guest&&GuestWorkspace.hasWork()&&!confirm('Close this guest session? Temporary work will be lost. Export important tickets first.'))return;
+ const previousMode=entryMode;showLogin();selectMode(guest?previousMode:'open');
  for(const form of ['profileForm','loginForm','createForm','joinForm','ticketForm'])$(form).reset();
  $('projectSearch').value='';$('profileSummary').textContent='';$('profileEdit').open=false;
  $('formBody').replaceChildren();$('detailBody').replaceChildren();
@@ -85,24 +100,41 @@ $('signOut').onclick=()=>{
  document.querySelectorAll('#projectPanel details').forEach(x=>x.open=false);
  window.scrollTo(0,0);
 };
-bind('projectSwitch','click',async()=>{if(user){epoch++;showProjects();await refreshProjects()}});
-bind('refreshProjects','click',refreshProjects);
+bind('projectSwitch','click',()=>busy(async()=>{if(user){epoch++;showProjects();await refreshProjects()}}));
+bind('refreshProjects','click',()=>busy(refreshProjects));
 bind('projectSearch','input',renderProjects);
 $('planApp').innerHTML=opts(C.app,'',true);
 bind('createForm','submit',async e=>{e.preventDefault();await busy(async()=>{let id=await rpc('create_project',{p_name:$('newProject').value.trim(),p_app:$('planApp').value});$('createForm').reset();await refreshProjects();await openProject(id)})});
 bind('joinForm','submit',async e=>{e.preventDefault();await busy(async()=>{await rpc('request_access',{p_code:$('joinCode').value.trim(),p_role:$('requestRole').value});$('joinForm').reset();toast('Request saved. Have the project owner open their profile here to approve it.')})});
 bind('projectList','click',e=>{let b=e.target.closest('[data-project]');if(b)return busy(()=>openProject(b.dataset.project))});
-async function openProject(id){const e=++epoch;const p=await rpc('project',{p_id:id});let rows=await getTickets(id,e);if(e!==epoch||!user)return;resetPlannerState();project=p;tickets=rows;page=1;filter=statusFilter=areaFilter=dayFilter='';try{localStorage.setItem('mdpy-last-project:'+user.id,id)}catch{}$('entry').hidden=true;$('workspace').hidden=false;updateHeader();go('day');await reloadCycle()}
-async function getTickets(id,e){let rows=[];for(let offset=0;;offset+=200){const a=await rpc('tickets',{p_id:id,p_offset:offset,p_limit:200});if(e!==epoch)return [];rows.push(...a);if(a.length<200)break;if(rows.length>=10000){toast('Displaying the first 10,000 authorized tickets.');break}}return rows}
-function updateHeader(){$('projectName').textContent=project.name;$('projectApp').textContent=project.app;$('role').textContent=project.role;$('crumbProject').textContent=project.name;document.querySelectorAll('[data-admin]').forEach(b=>b.hidden=!admin())}
-async function refresh(){if(!project)return;const id=project.id,e=epoch;try{const p=await rpc('project',{p_id:id}),a=await getTickets(id,e);if(e!==epoch||project?.id!==id)return;project=p;tickets=a;updateHeader();go(view);if(view==='day')await reloadCycle()}catch(e){if(/permission denied/i.test(e.message)){epoch++;showProjects();await refreshProjects()}throw e}}
+async function openProject(id){
+ const e=++epoch,snapshot=await rpc('snapshot',{p_id:id});
+ if(e!==epoch||!user)return;
+ resetPlannerState();project=snapshot.project;tickets=snapshot.tickets;page=1;filter=statusFilter=areaFilter=dayFilter='';sort='created';direction=-1;
+ if(!user.guest)try{localStorage.setItem('mdpy-last-project:'+user.id,id)}catch{}
+ $('entry').hidden=true;$('workspace').hidden=false;updateHeader();go('day');await reloadCycle();
+ if(snapshot.total>tickets.length)toast('Displaying the first 10,000 authorized tickets.');
+}
+function updateHeader(){$('projectName').textContent=project.name;$('projectApp').textContent=project.app;$('role').textContent=user?.guest?'Guest':project.role;$('roleLabel').textContent=user?.guest?'Workspace mode':'Your approved role';$('crumbProject').textContent=project.name;document.querySelectorAll('[data-admin]').forEach(b=>b.hidden=!admin())}
+async function refresh(){
+ if(!project)return;const id=project.id,e=epoch;
+ try{const snap=await rpc('snapshot',{p_id:id});if(e!==epoch||project?.id!==id)return;project=snap.project;tickets=snap.tickets;updateHeader();go(view);if(view==='day')await reloadCycle();if(snap.total>tickets.length)toast('Displaying the first 10,000 authorized tickets.')}
+ catch(err){if(e===epoch&&user&&/permission denied/i.test(err.message)){epoch++;showProjects();await refreshProjects()}throw err}
+}
 const head=(title,desc,actions='')=>'<div class="pagehead"><div><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div><div class="actions">'+actions+'</div></div>';
 const btn=(label,action,kind='secondary',key='')=>'<button type="button" class="'+kind+'" data-action="'+action+'" data-key="'+esc(key)+'">'+esc(label)+'</button>';
 const stat=(name,n)=>'<div class="stat"><small>'+esc(name)+'</small><strong>'+esc(n)+'</strong></div>';
-function go(v){if(!project)return;if(['users','settings'].includes(v)&&!admin())v='tickets';view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('crumbPage').textContent={day:'My Day',tickets:'Tickets',tools:'Planning Tools',dashboard:'Analytics',calendar:'Calendar',knowledge:'Knowledge Base',users:'Members',settings:'Settings'}[v];({day:renderDay,tickets:renderTickets,tools:renderTools,dashboard:renderDashboard,calendar:renderCalendar,knowledge:renderKnowledgeV8,users:renderUsers,settings:renderSettings}[v])()}
-bind('nav','click',e=>{let b=e.target.closest('[data-view]');if(b){if(b.dataset.view==='tickets')dayFilter='';go(b.dataset.view)}});
+function go(v){if(!project)return;if((['users','settings'].includes(v)&&!admin())||(v==='users'&&user?.guest))v='tickets';view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('crumbPage').textContent={day:'My Day',tickets:'Tickets',tools:'Planning Tools',dashboard:'Analytics',calendar:'Calendar',knowledge:'Knowledge Base',users:'Members',settings:'Settings'}[v];({day:renderDay,tickets:renderTickets,tools:renderTools,dashboard:renderDashboard,calendar:renderCalendar,knowledge:renderKnowledgeV8,users:renderUsers,settings:renderSettings}[v])()}
+bind('nav','click',e=>{let b=e.target.closest('[data-view]');if(b&&!loading){if(b.dataset.view==='tickets')dayFilter='';go(b.dataset.view)}});
 function flat(t){return {...t.data,...t,creator:t.creatorName,assignee:t.assigneeName||'Unassigned',created:date(t.created),closedAt:t.closedAt?date(t.closedAt):''}}
-function filtered(){let q=filter.trim().toLowerCase();let subset=dayFilter?DP.day(tickets)[dayFilter]:tickets;return (subset||tickets).filter(t=>(!statusFilter||t.status===statusFilter)&&(!areaFilter||t.data.area===areaFilter)&&(!q||Object.values(flat(t)).some(v=>typeof v==='string'&&v.toLowerCase().includes(q)))).sort((a,b)=>String(flat(a)[sort]||'').localeCompare(String(flat(b)[sort]||''))*direction)}
+const prioritySort={Critical:0,High:1,Medium:2,Low:3};
+function ticketCompare(a,b){
+ if(sort==='id')return (Number(a.id.slice(3))-Number(b.id.slice(3)))*direction;
+ if(sort==='priority')return ((prioritySort[a.data.priority]??4)-(prioritySort[b.data.priority]??4))*direction;
+ if(sort==='created')return a.created.localeCompare(b.created)*direction;
+ return String(flat(a)[sort]||'').localeCompare(String(flat(b)[sort]||''),undefined,{numeric:true})*direction;
+}
+function filtered(){let q=filter.trim().toLowerCase();let subset=dayFilter?DP.day(tickets)[dayFilter]:tickets;return (subset||tickets).filter(t=>(!statusFilter||t.status===statusFilter)&&(!areaFilter||t.data.area===areaFilter)&&(!q||Object.values(flat(t)).some(v=>typeof v==='string'&&v.toLowerCase().includes(q)))).sort(ticketCompare)}
 const columns=[['id','Ticket'],['title','Title'],['type','Type'],['area','Area'],['priority','Priority'],['status','Status'],['region','Region'],['sku','SKU'],['assignee','Assigned to'],['due','Due'],['created','Created']];
 function renderTable(){let a=filtered(),pages=Math.max(1,Math.ceil(a.length/50));page=Math.min(page,pages);$('tableArea').innerHTML='<div class="table-wrap"><table><thead><tr>'+columns.map(([k,n])=>'<th><button class="sort" data-action="sort" data-key="'+k+'">'+esc(n)+(sort===k?(direction===1?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+a.slice((page-1)*50,page*50).map(t=>{let f=flat(t);return '<tr>'+columns.map(([k])=>'<td>'+(k==='id'?'<button class="linkbtn" data-action="detail" data-key="'+t.key+'">'+esc(f[k])+'</button>':esc(f[k]||'—'))+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>'+(!a.length?'<p class="empty">No tickets match.</p>':'')+'</div><div class="pagination"><span>'+a.length+' tickets · Page '+page+' of '+pages+'</span>'+btn('Previous','prev')+btn('Next','next')+'</div>'}
 function renderTickets(){$('content').innerHTML=head('Ticket register','Create, filter and track planning issues.',btn('New ticket','new','primary')+btn('Import CSV','import')+btn('Export CSV','export')+btn('CSV template','template')+btn('Refresh','refresh')+btn('Analytics','go','secondary','dashboard'))+'<div class="panel"><details class="bulk-tools"><summary>Bulk edit tickets in Excel</summary><p>Export up to 100 editable tickets, change planning fields, then import the updated CSV. Protected workflow fields cannot be edited here.</p><div class="actions">'+btn('Export update sheet','updateExport')+btn('Import updates','updateImport')+'</div></details>'+(dayFilter?'<div class="list-row"><span>My Day filter: '+esc({overdue:'Overdue',upcoming:'Due in 7 days',critical:'Critical',review:'Awaiting confirmation'}[dayFilter]||dayFilter)+'</span>'+btn('Clear filter','clearDayFilter')+'</div>':'')+'<div class="filters"><input id="filter" placeholder="Search tickets" value="'+esc(filter)+'"><select id="statusFilter"><option value="">All statuses</option>'+opts(C.status,statusFilter)+'</select><select id="areaFilter"><option value="">All areas</option>'+opts(C.area,areaFilter)+'</select></div><div id="tableArea"></div></div>';renderTable();$('filter').oninput=e=>{filter=e.target.value;page=1;renderTable()};$('statusFilter').onchange=e=>{statusFilter=e.target.value;page=1;renderTable()};$('areaFilter').onchange=e=>{areaFilter=e.target.value;page=1;renderTable()}}
@@ -118,7 +150,7 @@ function renderCalendar(){
  if(admin())submit('calendarForm',async f=>{await rpc('milestone',{p_id:project.id,p_title:f.get('title'),p_due:f.get('due')});await refresh()})
 }
 function renderUsers(){let people=project.members,requests=project.requests;$('content').innerHTML=head('Project members','Approve requested access and manage roles.',btn('Refresh','refresh'))+'<div class="panel"><h2>Project access code</h2><p>Share privately with intended members. Membership requires approval.</p><code>'+esc(project.joinCode)+'</code> '+btn('Copy code','copy')+'</div><div class="panel"><h2>Pending requests</h2>'+(!requests.length?'<p>No requests.</p>':requests.map(m=>'<div class="list-row"><span>'+esc(m.name)+'</span><b>'+esc(m.role)+'</b>'+((m.role!=='Admin'||project.role==='Owner')?btn('Approve','approve','primary',m.id)+btn('Decline','decline','secondary',m.id):'<small>Owner approval required</small>')+'</div>').join(''))+'</div><div class="panel"><h2>Current members</h2>'+people.map(m=>'<div class="list-row"><span>'+esc(m.name)+'</span><b>'+esc(m.role)+'</b>'+((m.id!==user.id&&m.role!=='Owner'&&(project.role==='Owner'||m.role!=='Admin'))?'<select aria-label="New role" data-member="'+m.id+'">'+opts(project.role==='Owner'?['Planner','Support','Admin']:['Planner','Support'],m.role)+'</select>'+btn('Change','changeRole','secondary',m.id)+btn('Remove','removeMember','secondary',m.id):'')+'</div>').join('')+'</div>'}
-function renderSettings(){$('content').innerHTML=head('Project settings','Manage your planning workspace.')+'<div class="panel"><form id="settingsForm" class="form-grid"><label>Project name<input name="name" required maxlength="100" value="'+esc(project.name)+'"></label><label>Planning system<select name="app">'+opts(C.app,project.app)+'</select></label><label><input name="rotate" type="checkbox"> Rotate project access code</label><button class="primary">Save settings</button></form></div>';submit('settingsForm',async f=>{await rpc('settings',{p_id:project.id,p_name:f.get('name'),p_app:f.get('app'),p_rotate:f.has('rotate')});await refresh();toast('Settings saved.')})}
+function renderSettings(){$('content').innerHTML=head('Project settings','Manage your planning workspace.')+'<div class="panel"><form id="settingsForm" class="form-grid"><label>Project name<input name="name" required maxlength="100" value="'+esc(project.name)+'"></label><label>Planning system<select name="app">'+opts(C.app,project.app)+'</select></label>'+(user?.guest?'':'<label><input name="rotate" type="checkbox"> Rotate project access code</label>')+'<button class="primary">Save settings</button></form></div>';submit('settingsForm',async f=>{await rpc('settings',{p_id:project.id,p_name:f.get('name'),p_app:f.get('app'),p_rotate:f.has('rotate')});await refresh();toast('Settings saved.')})}
 function submit(id,fn){$(id).onsubmit=e=>{e.preventDefault();busy(()=>fn(new FormData(e.target))).catch(fail)}}
 function field(f,t){let [k,n,kind,req,cls]=f,v=t[k]||'',r=req?' required':'',limit=kind==='textarea'?4000:k==='title'?180:500;let input=kind==='select'?'<select name="'+k+'"'+r+'>'+opts(C[k],v,true)+'</select>':kind==='textarea'?'<textarea name="'+k+'" maxlength="'+limit+'"'+r+'>'+esc(v)+'</textarea>':'<input name="'+k+'" type="'+(kind==='date'?'date':'text')+'" maxlength="'+limit+'" value="'+esc(v)+'"'+r+'>';return '<label class="'+(cls||'')+'">'+esc(n)+(req?' *':'')+input+'</label>'}
 function formTicket(t=null,prefill={},templateId=''){
@@ -161,11 +193,12 @@ function parseCSV(s){s=s.replace(/^\ufeff/,'');let rows=[],row=[],v='',state='st
 }
 const headers=FIELDS.map(f=>f[0]);
 function csv(rows,keys){let cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};return [keys,...rows.map(r=>keys.map(k=>r[k]??''))].map(r=>r.map(cell).join(',')).join('\r\n')}
-function download(name,content){const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
-bind('csvFile','change',async e=>{let file=e.target.files[0];e.target.value='';if(!file)return;if(file.size>2000000)throw Error('CSV must be under 2 MB.');await busy(async()=>{let rows=parseCSV(await file.text());let h=rows.shift()?.map(v=>v.trim());if(!h||new Set(h).size!==h.length||!h.every(k=>headers.includes(k)||['id','creator','created','closedAt','status','assignee','root','resolution'].includes(k)))throw Error('Use the CSV template or exported register.');let required=FIELDS.filter(f=>f[3]).map(f=>f[0]);if(!required.every(k=>h.includes(k)))throw Error('Missing required column.');let data=rows.filter(r=>r.some(v=>v.trim())).map((r,i)=>{if(r.length!==h.length)throw Error('Column mismatch on row '+(i+2));return Object.fromEntries(h.map((k,j)=>[k,r[j]]).filter(([k])=>headers.includes(k)))});if(!data.length||data.length>100)throw Error('Import 1–100 tickets per batch.');let n=await rpc('import',{p_id:project.id,p_rows:data});await refresh();toast(n+' tickets imported. Duplicate rows skipped.')})});
-document.addEventListener('click',e=>{let close=e.target.closest('[data-close]');if(close){$(close.dataset.close).close();return}let b=e.target.closest('[data-action]');if(!b||!project)return;let a=b.dataset.action,k=b.dataset.key;let handlers={...plannerActions(k),
+function download(name,content){const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+bind('csvFile','change',async e=>{let file=e.target.files[0],id=project?.id,ex=epoch;e.target.value='';if(!file||!id)return;if(file.size>2000000)throw Error('CSV must be under 2 MB.');await busy(async()=>{let rows=parseCSV(await file.text());if(epoch!==ex||project?.id!==id)return;let h=rows.shift()?.map(v=>v.trim());if(!h||new Set(h).size!==h.length||!h.every(k=>headers.includes(k)||['id','creator','created','closedAt','status','assignee','root','resolution'].includes(k)))throw Error('Use the CSV template or exported register.');let required=FIELDS.filter(f=>f[3]).map(f=>f[0]);if(!required.every(k=>h.includes(k)))throw Error('Missing required column.');let data=rows.filter(r=>r.some(v=>v.trim())).map((r,i)=>{if(r.length!==h.length)throw Error('Column mismatch on row '+(i+2));return Object.fromEntries(h.map((k,j)=>[k,r[j]]).filter(([k])=>headers.includes(k)))});if(!data.length||data.length>100)throw Error('Import 1–100 tickets per batch.');let n=await rpc('import',{p_id:id,p_rows:data});await refresh();toast(n+' tickets imported. Duplicate rows skipped.')})});
+document.addEventListener('click',e=>{let close=e.target.closest('[data-close]');if(close){if(!loading)$(close.dataset.close).close();return}let b=e.target.closest('[data-action]');if(!b||!project)return;let a=b.dataset.action,k=b.dataset.key;let handlers={...plannerActions(k),
 new:()=>formTicket(),refresh:refresh,detail:()=>detail(k),edit:()=>{let t=tickets.find(t=>t.key===k);if(t&&editable(t)){if($('detailDialog').open)$('detailDialog').close();formTicket(t)}},sort:()=>{direction=sort===k?-direction:1;sort=k;renderTable()},prev:()=>{page=Math.max(1,page-1);renderTable()},next:()=>{page++;renderTable()},export:()=>download('MyDPYojana-tickets.csv',csv(filtered().map(flat),['id','creator','created','closedAt',...headers,'status','assignee','root','resolution'])),template:()=>download('MyDPYojana-template.csv',csv([],headers)),import:()=>$('csvFile').click(),
-copy:async()=>{await navigator.clipboard.writeText(project.joinCode);toast('Access code copied.')},approve:async()=>{await rpc('review_request',{p_id:project.id,p_user:k,p_approve:true});await refresh()},decline:async()=>{await rpc('review_request',{p_id:project.id,p_user:k,p_approve:false});await refresh()},changeRole:async()=>{let r=document.querySelector('[data-member="'+k+'"]').value;await rpc('member_change',{p_id:project.id,p_user:k,p_role:r});await refresh()},removeMember:async()=>{if(confirm('Remove this member from the project?')){await rpc('member_change',{p_id:project.id,p_user:k,p_role:null});await refresh()}},removeMilestone:async()=>{if(confirm('Remove milestone?')){await rpc('milestone',{p_id:project.id,p_title:null,p_due:null,p_remove:k});await refresh()}},reopen:()=>workflowUpdate(selected,'Reopened',selected.assignee,selected.root,selected.resolution,false),closeTicket:()=>workflowUpdate(selected,'Closed',selected.assignee,selected.root,selected.resolution,false)
+copy:async()=>{try{await navigator.clipboard.writeText(project.joinCode);toast('Access code copied.')}catch{const code=$('content').querySelector('code');if(code){const range=document.createRange();range.selectNodeContents(code);const selection=getSelection();selection.removeAllRanges();selection.addRange(range)}toast('Select and copy the displayed access code.')}},approve:async()=>{await rpc('review_request',{p_id:project.id,p_user:k,p_approve:true});await refresh()},decline:async()=>{await rpc('review_request',{p_id:project.id,p_user:k,p_approve:false});await refresh()},changeRole:async()=>{let r=document.querySelector('[data-member="'+k+'"]').value;await rpc('member_change',{p_id:project.id,p_user:k,p_role:r});await refresh()},removeMember:async()=>{if(confirm('Remove this member from the project?')){await rpc('member_change',{p_id:project.id,p_user:k,p_role:null});await refresh()}},removeMilestone:async()=>{if(confirm('Remove milestone?')){await rpc('milestone',{p_id:project.id,p_title:null,p_due:null,p_remove:k});await refresh()}},reopen:()=>workflowUpdate(selected,'Reopened',selected.assignee,selected.root,selected.resolution,false),closeTicket:()=>workflowUpdate(selected,'Closed',selected.assignee,selected.root,selected.resolution,false)
 };if(handlers[a])busy(handlers[a]).catch(fail)});
+for(const id of ['ticketDialog','detailDialog'])$(id).addEventListener('cancel',e=>{if(loading)e.preventDefault()});
 initPlannerUI();
 boot();
