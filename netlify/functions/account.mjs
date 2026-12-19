@@ -32,7 +32,7 @@ function handlerFor(origin) {
     });
     if (!r.ok) throw Error('Mail failed');
   };
-  h = createHandler({ db, mail, origin, ownerHash: env('OWNER_PASSWORD_HASH') });
+  h = createHandler({ db, mail, origin, ownerHash: env('OWNER_PASSWORD_HASH'), ownerSetup: env('OWNER_SETUP_BOOTSTRAP') });
   handlers.set(origin, h);
   return h;
 }
