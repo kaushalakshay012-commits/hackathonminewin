@@ -1,4 +1,4 @@
-# Serves the MyDPYojana v7 demand-planning service desk from site/, with its API in netlify/functions/desk.mts
+# Serves the MyDPYojana v8 daily planning workspace from site/, with its API in netlify/functions/desk.mts
 # and data in Netlify Database (migrations in netlify/database/migrations).
 # The previous planner build is kept in the repo: to restore it, set
 #   publish = "release/dist", command = "cd release && node scripts/publish.mjs",

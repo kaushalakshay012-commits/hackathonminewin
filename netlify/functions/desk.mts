@@ -1,5 +1,5 @@
 // MyDPYojana service desk API: name + email sign-in, projects, membership approval,
-// tickets, workflow, comments, milestones and CSV import. Every permission rule is
+// tickets, workflow, comments, milestones, CSV import/bulk update and the monthly planning checklist. Every permission rule is
 // enforced here on the server; the browser only renders what it is allowed to see.
 import type { Config } from "@netlify/functions";
 import { getDatabase } from "@netlify/database";
@@ -104,6 +104,15 @@ async function fullTicket(q: Q, id: string) {
   return ticketJson(rows[0]);
 }
 
+const CYCLE_TASKS = ["history", "master", "forecast", "exceptions", "events", "consensus", "publish", "archive"];
+function cycleMonth(v: unknown) {
+  const m = str(v);
+  if (!/^\d{4}-\d{2}-01$/.test(m) || isNaN(+new Date(m + "T00:00:00Z")) || m < "2000-01-01" || m > "2100-12-01") throw bad("Invalid cycle month");
+  return m;
+}
+const canEdit = (t: any, r: string, u: string) =>
+  ADMINS.includes(r) || (r === "Support" && t.assignee === u) || (t.creator === u && ["Open", "Reopened"].includes(t.status));
+
 const rpc: Record<string, (q: Q, u: string, a: any) => Promise<unknown>> = {
   async list_projects(q, u) {
     const { rows } = await q.query(
@@ -198,8 +207,7 @@ const rpc: Record<string, (q: Q, u: string, a: any) => Promise<unknown>> = {
       return fullTicket(q, t.id);
     }
     const t = await readTicket(q, p, a.p_ticket, true);
-    const ok = t && (ADMINS.includes(r) || (r === "Support" && t.assignee === u) || (t.creator === u && ["Open", "Reopened"].includes(t.status)));
-    if (!ok) throw deny("Ticket edit denied");
+    if (!t || !canEdit(t, r, u)) throw deny("Ticket edit denied");
     if (a.p_version !== t.version) throw new ApiError(409, "Ticket changed. Refresh and retry.");
     await q.query("update mdpy_tickets set data=$2,version=version+1,updated_at=now(),published=false where id=$1", [t.id, d]);
     await q.query("insert into mdpy_events(ticket_id,actor,kind,body) values($1,$2,'History','Planning details updated')", [t.id, u]);
@@ -297,6 +305,56 @@ const rpc: Record<string, (q: Q, u: string, a: any) => Promise<unknown>> = {
       [uuidArg(a.p_id), name, a.p_app, a.p_rotate === true, newCode()],
     );
     return null;
+  },
+  async cycle(q, u, a) {
+    await requireRole(q, a.p_id, u, ANY);
+    const { rows } = await q.query(
+      "select task_key from mdpy_cycle_completion where project_id=$1 and user_id=$2 and cycle_month=$3 order by task_key",
+      [uuidArg(a.p_id), u, cycleMonth(a.p_month)],
+    );
+    return rows.map((r) => r.task_key);
+  },
+  async cycle_toggle(q, u, a) {
+    await requireRole(q, a.p_id, u, ANY);
+    const p = uuidArg(a.p_id), m = cycleMonth(a.p_month);
+    if (typeof a.p_done !== "boolean" || !CYCLE_TASKS.includes(a.p_task)) throw bad("Invalid cycle task");
+    if (a.p_done)
+      await q.query("insert into mdpy_cycle_completion(project_id,user_id,cycle_month,task_key) values($1,$2,$3,$4) on conflict do nothing", [p, u, m, a.p_task]);
+    else
+      await q.query("delete from mdpy_cycle_completion where project_id=$1 and user_id=$2 and cycle_month=$3 and task_key=$4", [p, u, m, a.p_task]);
+    return null;
+  },
+  // One transaction: every row is permission- and version-checked; any failure rolls back the batch.
+  // Only planning fields can change; workflow fields and IDs are not editable here.
+  async bulk_update(q, u, a) {
+    const r = await requireRole(q, a.p_id, u, ANY);
+    const p = uuidArg(a.p_id);
+    const rows = a.p_rows;
+    if (!Array.isArray(rows) || rows.length < 1 || rows.length > 100) throw bad("Update 1–100 rows per batch");
+    const ids = rows.map((x: any) => (x && typeof x === "object" ? str(x.ticket_id).toLowerCase() : ""));
+    if (new Set(ids).size !== rows.length || ids.some((id) => !isUuid(id))) throw bad("Duplicate or missing ticket keys");
+    const order = rows.map((x: any, i: number) => [ids[i], x] as const).sort((x, y) => x[0].localeCompare(y[0]));
+    let n = 0;
+    for (const [id, item] of order) {
+      if (Array.isArray(item) || Object.keys(item).some((k) => !["ticket_id", "version", "changes"].includes(k)) ||
+        typeof item.version !== "number" || !item.changes || typeof item.changes !== "object" || Array.isArray(item.changes) ||
+        !Object.keys(item.changes).length) throw bad("Invalid bulk update row");
+      const t = await readTicket(q, p, id, true);
+      if (!t || !canEdit(t, r, u)) throw deny("Ticket edit denied");
+      if (item.version !== t.version) throw new ApiError(409, "Ticket changed. Export again and retry.");
+      const changes: Record<string, unknown> = { ...item.changes };
+      // Restore spreadsheet-escaped values that exactly match the existing text.
+      for (const [k, v] of Object.entries(changes)) {
+        const cur = t.data?.[k];
+        if (typeof v === "string" && typeof cur === "string" && v === "'" + cur && /^\s*[=+@-]|^[\t\r\n]/.test(cur)) changes[k] = cur;
+      }
+      const d = validate({ ...t.data, ...changes });
+      if (JSON.stringify(d) === JSON.stringify(validate(t.data))) continue;
+      await q.query("update mdpy_tickets set data=$2,version=version+1,updated_at=now(),published=false where id=$1", [t.id, d]);
+      await q.query("insert into mdpy_events(ticket_id,actor,kind,body) values($1,$2,'History','Planning details updated (bulk CSV)')", [t.id, u]);
+      n++;
+    }
+    return n;
   },
   async import(q, u, a) {
     await requireRole(q, a.p_id, u, ANY);

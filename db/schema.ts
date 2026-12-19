@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, bigint, integer, boolean, jsonb, date, primaryKey, index, unique } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, bigint, integer, boolean, jsonb, date, primaryKey, index, unique, foreignKey } from "drizzle-orm/pg-core";
 
 export const users = pgTable("mdpy_users", {
   id: uuid().primaryKey().defaultRandom(),
@@ -72,3 +72,15 @@ export const milestones = pgTable("mdpy_milestones", {
   title: text().notNull(),
   due: date().notNull(),
 });
+
+// V8 monthly planning-cycle checklist: one row per completed task, per user and month.
+export const cycleCompletion = pgTable("mdpy_cycle_completion", {
+  projectId: uuid("project_id").notNull(),
+  userId: uuid("user_id").notNull(),
+  cycleMonth: date("cycle_month").notNull(),
+  taskKey: text("task_key").notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.projectId, t.userId, t.cycleMonth, t.taskKey] }),
+  foreignKey({ columns: [t.projectId, t.userId], foreignColumns: [members.projectId, members.userId] }).onDelete("cascade"),
+]);

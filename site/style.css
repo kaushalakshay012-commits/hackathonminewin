@@ -518,6 +518,21 @@ dialog{background:#17171d;color:#fff;border:1px solid #7d6742;max-width:min(850p
 .privacy-page{max-width:850px;margin:35px auto;padding:20px}.privacy-page h1{margin-bottom:22px}.privacy-page h2{margin:18px 0 7px}.privacy-page p{font-size:14px}
 #toast:not([hidden]){display:block;background:#272321;color:#fff;border:1px solid #e3c078;box-shadow:0 5px 30px #000b}
 @media(min-width:741px){.rolebox{display:flex;flex-wrap:wrap}}
+
+/* v8 planning features, retaining the v7 glass and polished gold palette. */
+.admin-nav{margin-top:16px;padding-top:12px;border-top:1px solid #423b33;display:flex;flex-direction:column;gap:3px}.admin-nav small{padding:0 10px 4px;color:#bbb4a7;font-size:11px}
+.day-stat{text-align:left;width:100%;cursor:pointer}.day-stat:hover{border-color:#d6ab55;background:linear-gradient(155deg,#2b2520,#19181d)}
+.quick-buttons,.tool-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 3px}.tool-tabs{margin:0 0 17px}.tool-active{border-color:#e5c474;color:#f5d78d;background:linear-gradient(145deg,#383020,#1d1b1c)}
+.day-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);gap:14px;align-items:start}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.section-heading h2{margin:0}.section-heading p{margin-top:4px}
+.day-ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid #36333a;padding:12px 0}.ticket-title{white-space:normal;text-align:left;font-size:14px;padding:0;color:#f4d894;overflow-wrap:anywhere}.day-ticket small{margin-top:4px;overflow-wrap:anywhere}.day-tags{text-align:right}.priority-pill{border:1px solid #60533d;border-radius:20px;padding:4px 8px;background:#2d261d;color:#f3db9f;font-size:11px;white-space:nowrap}.priority-pill.urgent{border-color:#aa715b;background:#3e241d;color:#ffc5ac}
+.cycle-panel input[type=month]{width:auto;max-width:160px}.cycle-progress{display:flex;align-items:center;gap:10px;margin:10px 0 17px}.cycle-progress progress{flex:1;accent-color:#e2bb61;height:11px}.cycle-progress small{white-space:nowrap}.cycle-list{display:grid;gap:9px}.cycle-list label{display:flex;align-items:flex-start;gap:8px;margin:0;font-weight:400;font-size:13px;line-height:1.45}.cycle-list input{margin-top:3px;flex-shrink:0}.cycle-list label:has(input:checked) span{color:#aaa8a9;text-decoration:line-through}
+.bulk-tools{border:1px solid #4e4436;padding:12px;border-radius:9px;margin-bottom:14px}.bulk-tools summary{font-weight:600;color:#f4d38c;cursor:pointer}.bulk-tools p{padding:8px 0}.bulk-tools .actions{margin-bottom:3px}.related{background:#26221c;border:1px solid #716040;padding:12px;border-radius:8px;margin:12px 0}.related b{color:#f1d58a}.related p{margin:5px 0}.field-section{margin:15px 0 7px;color:#f3d48b}
+.forecast-input{display:grid;gap:10px;margin-top:14px}.forecast-input textarea{min-height:120px;font-family:ui-monospace,Consolas,monospace}.forecast-input input[type=file]{color:white}.forecast-input .actions{margin:4px 0}.wrap-cell{white-space:normal;min-width:180px;max-width:380px;overflow-wrap:anywhere}.kb{margin-top:10px}
+@media(max-width:1020px){.day-layout{grid-template-columns:1fr}}
+@media(max-width:740px){.admin-nav{display:flex;flex-direction:row;flex-wrap:wrap;margin:0;border-top:0;padding-top:0}.admin-nav small{display:none}.day-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day-ticket{gap:7px}.tool-tabs{justify-content:flex-start}.section-heading h2{font-size:18px}}
+@media(max-width:740px){.pagehead{flex-direction:column;align-items:stretch}.pagehead .actions{justify-content:flex-start;flex-shrink:1;max-width:100%}.admin-nav{flex-shrink:0;flex-wrap:nowrap}.day-stat small{white-space:normal;overflow-wrap:anywhere}.section-heading .actions{max-width:100%}.forecast-input .form-grid{grid-template-columns:1fr}.tool-tabs button{flex:1 1 auto}}
+
 .login-form{display:flex;flex-direction:column;margin-top:6px}
 .login-form label{font-size:12px;margin-bottom:5px}
 .login-form .login-btn{justify-content:space-between;margin-top:6px}
