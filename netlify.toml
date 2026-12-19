@@ -1,4 +1,5 @@
-# Serves MyDPYojana v9 (browser profiles) from site/. v9 is fully static and keeps profiles and projects
+# Serves MyDPYojana v11 (Guest Edition, browser profiles) from site/. The v10 site is kept in release/v10-site.
+# v11 is fully static and keeps profiles and projects
 # in the visitor's browser. The v8 workspace (API in netlify/functions/desk.mts, data in Netlify Database)
 # is kept in release/v8-site: to restore it, copy release/v8-site/ back into site/.
 # The previous planner build is kept in the repo: to restore it, set

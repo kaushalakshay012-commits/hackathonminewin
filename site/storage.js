@@ -39,10 +39,10 @@ globalThis.LocalProfiles=(()=>{
   org=company(org);
   if(!org||org.length>100||/[\u0000-\u001f\u007f]/u.test(org))throw Error('Enter your current company name.');
   mail=folded(mail);
-  if(mail.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))throw Error('Enter a complete work email address.');
+  if(mail.length>254||/[\u0000-\u001f\u007f]/u.test(mail)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))throw Error('Enter a complete work email address.');
   return {username:folded(raw),company:org,email:mail};
  }
- const reads=new Set(['list_projects','project','tickets','ticket_events','cycle']);
+ const reads=new Set(['list_projects','project','snapshot','tickets','ticket_events','cycle']);
  return {
   exists:()=>run(false,d=>d.users.length>0),
   enter:(mode,name,org,mail)=>{

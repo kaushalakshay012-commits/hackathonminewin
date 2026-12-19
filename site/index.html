@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="MyDPYojana — a dedicated service desk for demand planning teams. Manage forecast, data and enhancement tickets.">
-<meta name="theme-color" content="#08090c">
+<meta name="theme-color" content="#161616">
 <title>MyDPYojana | Demand Planning Service Desk</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="engine.js"></script><script defer src="storage.js"></script><script defer src="catalog.js"></script><script defer src="planner.js"></script><script defer src="planner-ui.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script defer src="engine.js"></script><script defer src="storage.js"></script><script defer src="catalog.js"></script><script defer src="guest.js"></script><script defer src="planner.js"></script><script defer src="planner-ui.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header class="top">
@@ -18,7 +19,7 @@
   <div class="entry-layout">
     <div id="landingIntro" class="landing-intro">
       <div class="intro-content">
-        <h1>Plan with clarity.<br><span>Resolve with confidence.</span></h1>
+        <h1>Made for demand planners <span>with trust and authenticity.</span></h1>
         <p class="hero-description">The service desk built exclusively for demand planners. Prioritize your day, diagnose forecast exceptions and resolve planning issues in a familiar Excel-style workspace.</p>
       </div>
       <section class="pricing-card">
@@ -29,6 +30,9 @@
     <div class="entry-card">
       <div id="loginPanel">
         <div class="entry-heading"><h2>Welcome to MyDPYojana</h2><p id="loginDescription">Choose a username for this browser.</p></div>
+        <button id="guestMode" type="button" class="secondary wide guest-button"><span>Continue as guest</span><span aria-hidden="true">→</span></button>
+        <p class="guest-note">No details required. Guest work is temporary.</p>
+        <p class="divider-label">Or use a saved browser profile</p>
         <div class="profile-modes" role="group" aria-label="Profile options">
           <button type="button" id="createMode" aria-pressed="true" disabled>New profile</button>
           <button type="button" id="openMode" aria-pressed="false" disabled>Open profile</button>
@@ -49,7 +53,7 @@
       </div>
       <div id="projectPanel" hidden>
         <div class="entry-heading"><h1>Your projects</h1><p>Open a project or create one to get started.</p></div>
-        <details id="profileEdit" class="create-project"><summary id="profileSummary">My profile</summary>
+        <details id="profileEdit" class="create-project" data-profile-only><summary id="profileSummary">My profile</summary>
           <form id="profileForm" class="details-inner">
            <label for="editCompany">Current company</label><input id="editCompany" autocomplete="organization" maxlength="100" required>
            <label for="editEmail">Work email</label><input id="editEmail" type="email" maxlength="254" required>
@@ -57,11 +61,11 @@
            <button class="primary wide">Save profile</button>
           </form>
         </details>
-        <p class="local-note">Projects and memberships stay in this browser.</p>
+        <p id="projectStorageNote" class="local-note">Projects and memberships stay in this browser.</p>
         <label for="projectSearch">Search your projects</label><input id="projectSearch" placeholder="Project name">
         <div id="projectList" class="projects"></div>
         <details class="create-project"><summary>Create a project</summary><form id="createForm" class="details-inner"><label for="newProject">Project name</label><input id="newProject" maxlength="100" required placeholder="Global Demand Planning"><label for="planApp">Planning system</label><select id="planApp" required></select><button class="primary wide" type="submit">Create project</button></form></details>
-        <details class="create-project"><summary>Join a local project</summary><form id="joinForm" class="details-inner"><label for="joinCode">Project access code</label><input id="joinCode" required maxlength="32" placeholder="Code from a profile in this browser"><label for="requestRole">Request access</label><select id="requestRole"><option value="Planner">User / demand planner</option><option value="Support">Support consultant</option><option value="Admin">Administrator</option></select><button class="primary wide" type="submit">Request access</button><p>Only projects in this browser can be joined. The owner or an admin approves access.</p></form></details>
+        <details id="joinProject" class="create-project" data-profile-only><summary>Join a local project</summary><form id="joinForm" class="details-inner"><label for="joinCode">Project access code</label><input id="joinCode" required maxlength="32" placeholder="Code from a profile in this browser"><label for="requestRole">Request access</label><select id="requestRole"><option value="Planner">User / demand planner</option><option value="Support">Support consultant</option><option value="Admin">Administrator</option></select><button class="primary wide" type="submit">Request access</button><p>Only projects in this browser can be joined. The owner or an admin approves access.</p></form></details>
         <button id="refreshProjects" class="quiet wide">Refresh projects</button>
       </div>
     </div>
@@ -71,13 +75,13 @@
 <div id="workspace" hidden>
   <aside class="sidebar">
     <div class="workspace-name"><div><b id="projectName"></b><small id="projectApp"></small></div></div>
-    <div class="rolebox"><label>Your approved role</label><strong id="role"></strong></div>
+    <div class="rolebox"><label id="roleLabel">Your approved role</label><strong id="role"></strong></div>
     <nav id="nav" aria-label="Workspace">
-      <button data-view="day" class="active">My Day</button><button data-view="tickets">Tickets</button><button data-view="tools">Planning Tools</button><button data-view="calendar">Calendar</button><button data-view="knowledge">Knowledge Base</button><div class="admin-nav" data-admin hidden><small>Administration</small><button data-view="users">Members</button><button data-view="settings">Settings</button></div>
+      <button data-view="day" class="active">My Day</button><button data-view="tickets">Tickets</button><button data-view="tools">Planning Tools</button><button data-view="calendar">Calendar</button><button data-view="knowledge">Knowledge Base</button><div class="admin-nav" data-admin hidden><small>Administration</small><button data-view="users" data-profile-only>Members</button><button data-view="settings">Settings</button></div>
     </nav>
     <div class="sidebottom"><small>MyDPYojana</small></div>
   </aside>
-  <main><div class="crumb"><span id="crumbProject"></span><span aria-hidden="true">/</span><strong id="crumbPage">My Day</strong></div><div id="content"></div></main>
+  <main><p id="guestBanner" class="guest-banner" hidden>Guest workspace · Temporary work. Export your tickets before closing or refreshing.</p><div class="crumb"><span id="crumbProject"></span><span aria-hidden="true">/</span><strong id="crumbPage">My Day</strong></div><div id="content"></div></main>
 </div>
 <dialog id="ticketDialog" aria-labelledby="formTitle"><form id="ticketForm"><div class="modal-head"><div><h2 id="formTitle">New ticket</h2><p>Complete the required fields, then add relevant planning details.</p></div><button class="iconbtn" type="button" data-close="ticketDialog" aria-label="Close">×</button></div><div class="modal-body" id="formBody"></div><div class="modal-foot"><button class="secondary" type="button" data-close="ticketDialog">Cancel</button><button class="primary" type="submit">Save ticket</button></div></form></dialog>
 <dialog id="detailDialog"><div id="detailBody"></div></dialog>

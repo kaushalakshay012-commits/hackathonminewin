@@ -111,11 +111,18 @@
    assert(Array.isArray(rows)&&rows.length>0&&rows.length<=100&&bytes(rows)<=2000000,'Use 1–100 rows per batch');
    return rows;
   }
-  switch(name){
-   case 'project':return {...summary(p),joinCode:admin?p.joinCode:null,
+  const info=()=>({...summary(p),joinCode:admin?p.joinCode:null,
     members:admin?p.members.map(member).sort(byName):[],requests:admin?p.requests.map(member):[],
     calendar:copy(p.calendar).sort((a,b)=>a.due.localeCompare(b.due)),
-    knowledge:p.tickets.filter(t=>t.published&&t.status==='Closed').map(t=>({id:t.id,title:t.data.title,area:t.data.area,resolution:t.resolution}))};
+    knowledge:p.tickets.filter(t=>t.published&&t.status==='Closed').map(t=>({id:t.id,title:t.data.title,area:t.data.area,resolution:t.resolution}))});
+  switch(name){
+   case 'project':return info();
+   // Read project metadata and authorized tickets from the same IndexedDB
+   // transaction. Other tabs may add tickets between independent paged reads.
+   case 'snapshot':{
+    const all=p.tickets.filter(visible).reverse();
+    return {project:info(),tickets:all.slice(0,10000).map(dto),total:all.length};
+   }
    case 'review_request':{
     asAdmin();
     const q=p.requests.find(x=>x.id===a.p_user);
@@ -185,7 +192,7 @@
     const data=validate(a.p_data,cat);
     if(a.p_ticket==null)return dto(makeTicket(data,'Ticket created'));
     const t=byKey(a.p_ticket);
-    editable(t,a.p_version);editData(t,data);return dto(t);
+    editable(t,a.p_version);if(JSON.stringify(t.data)!==JSON.stringify(data))editData(t,data);return dto(t);
    }
    case 'work_ticket':{
     const t=readTicket();

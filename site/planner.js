@@ -43,7 +43,7 @@ function forecast(rows,{variance=30,spike=50}={}){
  if(!rows.length||rows.length>10000)throw Error('Use 1–10,000 data rows.');
  let groups=new Map(),result=[],seen=new Map(),units=new Set(),grain=new Set();
  for(let i=0;i<rows.length;i++){
-  let x=rows[i],r={row:i+2,sku:String(x.sku??'').trim(),period:String(x.period??'').trim(),region:String(x.region??'').trim(),unit:String(x.unit??'').trim().toUpperCase(),actual:numeric(x.actual),forecast:numeric(x.forecast),flags:[],delta:null,errorPercent:null};
+  let x=rows[i],r={row:Number.isSafeInteger(x._sourceRow)&&x._sourceRow>=2?x._sourceRow:i+2,sku:String(x.sku??'').trim(),period:String(x.period??'').trim(),region:String(x.region??'').trim(),unit:String(x.unit??'').trim().toUpperCase(),actual:numeric(x.actual),forecast:numeric(x.forecast),flags:[],delta:null,errorPercent:null};
   if(r.unit)units.add(r.unit);
   if(!r.sku||r.sku.length>150||!validPeriod(r.period)||r.region.length>150)r.flags.push('Invalid SKU, region or period');
   if(r.actual.missing)r.flags.push('Missing actual');else if(r.actual.invalid)r.flags.push('Invalid actual');else if(r.actual.value<0)r.flags.push('Negative actual');
