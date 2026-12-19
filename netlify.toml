@@ -1,4 +1,5 @@
-# Serves MyDPYojana v12 (Editorial landing page + V11 workspace at /workspace.html) from site/.
+# Serves MyDPYojana v13 (Editorial landing page + workspace at /workspace.html) from site/.
+# The v12 site is kept in release/v12-site.
 # The v11 site is kept in release/v11-site and the v10 site in release/v10-site.
 # v11 is fully static and keeps profiles and projects
 # in the visitor's browser. The v8 workspace (API in netlify/functions/desk.mts, data in Netlify Database)
