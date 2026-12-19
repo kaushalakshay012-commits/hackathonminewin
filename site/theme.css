@@ -112,3 +112,6 @@ dialog::backdrop {background:#0007;backdrop-filter:blur(2px)}
 .privacy-page {color:#181818}
 [hidden] {display:none!important}
 @media(max-width:490px){.top:has(#signOut:not([hidden])) #signOut{white-space:nowrap}}
+/* Editorial workspace refresh */
+:root{--bg:#faf9f6;--ink:#161616;--muted:#52606b;--accent:#e5efe7;--accent-hover:#d6e6d9;--pale:#edf2eb}
+body{font-variant-numeric:tabular-nums}.top{background:#faf9f6;color:#161616;border-color:#deded6}.brand,.topright .quiet{color:#161616}.brand small,.account{color:#52606b}.premium-entry{background:#faf9f6;color:#161616}.intro-content h1,.intro-content h1 span{color:#161616;-webkit-text-fill-color:#161616}.hero-description{color:#52606b}.pricing-card{background:white;border-color:#deded6}.pricing-top h2,.premium-features li,.pricing-top p{color:#161616}
