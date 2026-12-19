@@ -1,15 +1,11 @@
+# Serves the MyDPYojana demand-planning service desk (static, browser-local demo) from site/.
+# The previous planner build is kept in the repo: to restore it, set
+#   publish = "release/dist", command = "cd release && node scripts/publish.mjs",
+#   functions = "release/netlify/functions"
 [build]
-  # Serves the prebuilt v2.4.2 release bundle (see release/). To build from src/ instead,
-  # restore: publish = "dist", command = "npm run build", functions = "netlify/functions".
-  publish = "release/dist"
-  command = "cd release && node scripts/publish.mjs"
-  functions = "release/netlify/functions"
-[functions]
-  node_bundler = "esbuild"
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  publish = "site"
+  command = "echo 'Static site, no build step'"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -18,8 +14,4 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
