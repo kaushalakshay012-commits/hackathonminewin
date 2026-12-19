@@ -3,90 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="MyDPYojana — a simple service desk for demand planners.">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="MyDPYojana — a dedicated service desk for demand planning teams. Manage forecast, data and enhancement tickets.">
+<meta name="theme-color" content="#08090c">
 <title>MyDPYojana | Demand Planning Service Desk</title>
 <link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#" id="home"><span class="mark">DP</span><span>MyDPYojana<small>Demand planning service desk</small></span></a>
-  <div class="topright"><span class="demo">Local demo</span><button id="projectSwitch" class="quiet" hidden>Projects</button><button id="signOut" class="quiet" hidden>Sign out</button></div>
+  <a class="brand" href="./"><span class="mark">DP</span><span>MyDPYojana<small>Demand planning service desk</small></span></a>
+  <div class="topright"><span id="account" class="account" hidden></span><button id="projectSwitch" class="quiet" hidden>Projects</button><button id="signOut" class="quiet" hidden>Sign out</button></div>
 </header>
-<section id="entry" class="entry">
-  <div class="entry-card">
-    <div id="loginPanel">
-      <div class="entry-heading"><h1>Plan with clarity.</h1><p>A simple workspace to raise and track demand planning tickets.</p></div>
-      <div class="login-group">
-        <label for="demoName">Demo identity (optional)</label>
-        <input id="demoName" maxlength="80" placeholder="Demo planner" autocomplete="off">
-        <button class="primary wide" id="demoLogin">Open workspace</button>
-        <details class="small-details"><summary>Try another demo role</summary><p>Use <b>Demo owner</b>, <b>Jane Support</b>, or <b>Alex Support</b>. Sign out to switch.</p></details>
+<section id="entry" class="entry premium-entry" data-mode="landing">
+  <div class="entry-layout">
+    <div id="landingIntro" class="landing-intro">
+      <div class="intro-content">
+        <h1>Plan with clarity.<br><span>Resolve with confidence.</span></h1>
+        <p class="hero-description">The service desk built exclusively for demand planners. Raise forecasting bugs, report data issues and request enhancements in a familiar Excel-style workspace.</p>
       </div>
-      <div class="divider-label"><span>Account sign-in</span></div>
-      <button class="google" disabled title="Requires configured authentication provider"><span>Sign in with Google</span><small>Not connected</small></button>
-      <button class="google" disabled title="Requires configured OTP provider"><span>Sign in with email OTP</span><small>Not connected</small></button>
-      <div class="notice">Demo data stays in this browser. Do not enter confidential information.</div>
+      <section class="pricing-card">
+        <div class="pricing-top"><div><h2>One connected planning workspace</h2><p>From the first forecast issue to the final resolution.</p></div></div>
+        <ul class="premium-features"><li>Demand planning-specific ticket fields</li><li>Analytics &amp; root-cause dashboards</li><li>Planning calendar &amp; knowledge base</li><li>Excel-compatible CSV import and export</li></ul>
+      </section>
     </div>
-    <div id="projectPanel" hidden>
-      <div class="entry-heading"><h1>Your projects</h1><p>Open an approved workspace, request access or create a project.</p></div>
-      <label for="projectSearch">Search projects</label>
-      <input id="projectSearch" placeholder="Project name or ID">
-      <div id="projectList" class="projects"></div>
-      <details class="create-project">
-        <summary>Create a project</summary>
-        <div class="details-inner">
-          <label for="newProject">Project name</label>
-          <input id="newProject" maxlength="100" placeholder="e.g. Global Demand Planning">
-          <label for="planApp">Planning system</label>
-          <select id="planApp"></select>
-          <button id="createProject" class="primary wide">Create project</button>
-        </div>
-      </details>
-      <div class="notice">Access is approved by a local demo owner or admin. Identities are not authenticated.</div>
+    <div class="entry-card">
+      <div id="loginPanel">
+        <div class="entry-heading"><h2>Welcome to MyDPYojana</h2><p>Sign in to continue to your projects.</p></div>
+        <form id="loginForm" class="login-form">
+          <label for="loginName">Your name</label><input id="loginName" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Priya Sharma">
+          <label for="loginEmail">Work email</label><input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@company.com">
+          <button id="loginBtn" class="google login-btn" type="submit"><span>Continue</span><span aria-hidden="true">→</span></button>
+        </form>
+        <p id="authMessage" class="notice" role="status" aria-live="polite">Enter your name and email to continue.</p>
+        <p class="privacy-link"><a href="privacy.html">Privacy &amp; data use</a></p>
+      </div>
+      <div id="projectPanel" hidden>
+        <div class="entry-heading"><h1>Your projects</h1><p>Open a project or request an approved role.</p></div>
+        <label for="projectSearch">Search your projects</label><input id="projectSearch" placeholder="Project name">
+        <div id="projectList" class="projects"></div>
+        <details class="create-project"><summary>Create a project</summary><form id="createForm" class="details-inner"><label for="newProject">Project name</label><input id="newProject" maxlength="100" required placeholder="Global Demand Planning"><label for="planApp">Planning system</label><select id="planApp" required></select><button class="primary wide" type="submit">Create project</button></form></details>
+        <details class="create-project"><summary>Join a project</summary><form id="joinForm" class="details-inner"><label for="joinCode">Project access code</label><input id="joinCode" required maxlength="32" placeholder="Ask your project owner"><label for="requestRole">Request access</label><select id="requestRole"><option value="Planner">User / demand planner</option><option value="Support">Support consultant</option><option value="Admin">Administrator</option></select><button class="primary wide" type="submit">Request access</button><p>Project owners and authorized administrators approve membership.</p></form></details>
+        <button id="refreshProjects" class="quiet wide">Refresh projects</button>
+      </div>
     </div>
   </div>
-  <p class="entry-foot">MyDPYojana.com</p>
+  <p class="entry-foot">MyDPYojana.com · Built exclusively for demand planning teams</p>
 </section>
 <div id="workspace" hidden>
   <aside class="sidebar">
     <div class="workspace-name"><div><b id="projectName"></b><small id="projectApp"></small></div></div>
-    <div class="rolebox"><label for="role">Your role</label><select id="role" disabled><option>Planner</option><option>Support</option><option>Admin</option><option>Owner</option></select></div>
+    <div class="rolebox"><label>Your approved role</label><strong id="role"></strong></div>
     <nav id="nav" aria-label="Workspace">
-      <div class="nav-label">Workspace</div>
-      <button data-view="tickets" class="active"><span>Tickets</span></button>
-      <button data-view="dashboard"><span>Dashboard</span><em>Pro</em></button>
-      <button data-view="calendar"><span>Planning calendar</span><em>Pro</em></button>
-      <button data-view="knowledge"><span>Knowledge base</span><em>Pro</em></button>
-      <button data-view="users" data-admin><span>Members</span></button>
-      <button data-view="settings" data-admin><span>Settings</span></button>
+      <button data-view="tickets" class="active">Tickets</button><button data-view="dashboard">Dashboard</button><button data-view="calendar">Planning calendar</button><button data-view="knowledge">Knowledge base</button><button data-view="users" data-admin>Members</button><button data-view="settings" data-admin>Settings</button>
     </nav>
-    <div class="sidebottom"><div class="plan"><b>Premium preview</b><p>Analytics and reports</p><button id="premiumToggle">Preview premium</button></div><small>Local demo · No live billing</small></div>
+    <div class="sidebottom"><small>MyDPYojana</small></div>
   </aside>
-  <main>
-    <div class="crumb"><span id="crumbProject"></span><span aria-hidden="true">/</span><strong id="crumbPage">Ticket register</strong></div>
-    <div id="content"></div>
-  </main>
+  <main><div class="crumb"><span id="crumbProject"></span><span aria-hidden="true">/</span><strong id="crumbPage">Tickets</strong></div><div id="content"></div></main>
 </div>
-<dialog id="ticketDialog" aria-labelledby="formTitle">
-  <form id="ticketForm">
-    <div class="modal-head"><div><h2 id="formTitle">New ticket</h2><p>Complete the essentials. Add planning details only when needed.</p></div><button class="iconbtn" type="button" data-close="ticketDialog" aria-label="Close">×</button></div>
-    <div class="modal-body" id="formBody"></div>
-    <div class="modal-foot"><span id="formHint">* Required</span><button class="secondary" type="button" data-close="ticketDialog">Cancel</button><button class="primary" type="submit">Save ticket</button></div>
-  </form>
-</dialog>
+<dialog id="ticketDialog" aria-labelledby="formTitle"><form id="ticketForm"><div class="modal-head"><div><h2 id="formTitle">New ticket</h2><p>Complete the required fields, then add relevant planning details.</p></div><button class="iconbtn" type="button" data-close="ticketDialog" aria-label="Close">×</button></div><div class="modal-body" id="formBody"></div><div class="modal-foot"><button class="secondary" type="button" data-close="ticketDialog">Cancel</button><button class="primary" type="submit">Save ticket</button></div></form></dialog>
 <dialog id="detailDialog"><div id="detailBody"></div></dialog>
-<dialog id="helpDialog" aria-labelledby="premiumTitle">
-  <div class="modal-head"><h2 id="premiumTitle">Premium preview</h2><button class="iconbtn" aria-label="Close" data-close="helpDialog">×</button></div>
-  <div class="modal-body"><p>Preview premium features free in this browser. Real subscriptions and Google Play Billing are not connected.</p><button class="primary wide" id="activatePremium">Enable local preview</button></div>
-</dialog>
-<dialog id="accessDialog" aria-labelledby="accessTitle">
-  <div class="modal-head"><div><h2 id="accessTitle">Request project access</h2><p id="requestedProject"></p></div><button class="iconbtn" type="button" data-close="accessDialog" aria-label="Close">×</button></div>
-  <div class="modal-body"><label for="requestRole">Requested role</label><select id="requestRole"><option>Planner</option><option>Support</option><option>Admin</option></select><p style="margin:12px 0">A local demo owner or admin must approve your request.</p><button class="primary wide" id="submitAccess">Submit request</button></div>
-</dialog>
-<div id="storageWarning" class="storage-warning" hidden role="alert">Browser storage is full or unavailable. Recent changes may exist only in memory. Export your tickets before leaving.</div>
-<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js" defer></script>
-</body>
-</html>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
