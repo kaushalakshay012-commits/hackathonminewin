@@ -1,0 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/index.html
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: no-cache
+/planner.js
+  Cache-Control: no-cache
+/planner-ui.js
+  Cache-Control: no-cache

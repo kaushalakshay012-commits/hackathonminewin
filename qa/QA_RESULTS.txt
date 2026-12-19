@@ -1,0 +1,54 @@
+MyDPYojana v9  •  Local checks
+
+Chromium 158 running the packaged site sources with a local server and response headers. Phone checks used narrow browser viewports. No production deployment or physical device tests.
+
+PASS Empty storage defaults to creating a profile with exactly three fields
+PASS Landing page fits desktop, tablet and phone widths down to 320px
+PASS Required username and company, and valid email syntax
+PASS First profile opens a project list
+PASS First profile creates and opens a private project
+PASS Sign out clears workspace and defaults to opening a saved profile
+PASS Case-insensitive duplicate refusal without revealing original email
+PASS Second profile at same company sees no unshared project
+PASS Wrong company, wrong email and unknown username all keep projects closed
+PASS Case-insensitive return after reload restores the correct projects
+PASS Company and email updates preserve projects and retire prior profile details
+PASS No external requests, application network calls, or browser errors
+RESULT 12 browser checks passed
+
+PASS Two tabs racing to create one username yield exactly one profile
+PASS Ticket saved under the first profile
+PASS Identical company and email with a different username keep separate project lists
+PASS Saved ticket persisted across reload and profile change
+PASS Calendar milestone creation and refresh
+PASS Planning cycle checklist saves the current profile’s progress
+RESULT 6 browser checks passed
+
+PASS Identity, project isolation and access-code requests
+PASS Administrator limits and declined access
+PASS Create, update, validate, isolate and version tickets
+PASS Workflow, assignment, root cause, closure and knowledge publishing
+PASS CSV validation, duplicate removal and all-or-nothing bulk edits
+PASS Milestones and private monthly planning cycles
+PASS Revocation clears assigned work and former members lose access
+PASS 200 planner identities, independent tickets, pagination and export safety
+PASS Access-code rotation, JSON persistence and immutable user records
+RESULT 9 suites passed
+
+PASS WMAPE, signed bias and accuracy formula
+PASS Missing values not treated as zero
+PASS Zero actual denominator safely undefined
+PASS High WMAPE can imply negative accuracy
+PASS Duplicate key excluded entirely
+PASS Negative/invalid data excluded
+PASS Demand spikes and drops use ordered SKU/region observations
+PASS Mixed unit data rejected
+PASS Mixed monthly and daily grain rejected
+PASS Invalid periods and valid leap date
+PASS Threshold validation and max rows
+PASS 10,000 randomized rows compute finite diagnostics
+PASS Impact gap and revenue exposure
+PASS Impact rejects invalid and negative inputs
+PASS My Day overdue, upcoming and closed exclusions
+PASS Related ticket and knowledge base matching, self exclusion
+RESULT 16 passed, 0 failed
