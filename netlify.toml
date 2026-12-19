@@ -1,4 +1,6 @@
-# Serves MyDPYojana v13 (Editorial landing page + workspace at /workspace.html) from site/.
+# Serves MyDPYojana V16 Admin Controlled edition from site/ (admin panel at /admin, account API in
+# netlify/functions/account.mjs backed by Netlify Database).
+# The previous (V15) site is kept in release/v15-site.
 # The v12 site is kept in release/v12-site.
 # The v11 site is kept in release/v11-site and the v10 site in release/v10-site.
 # v11 is fully static and keeps profiles and projects
@@ -15,6 +17,11 @@
 [dev]
   framework = "#static"
   publish = "site"
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
 
 [[headers]]
   for = "/*"

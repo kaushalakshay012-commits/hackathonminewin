@@ -1,4 +1,5 @@
-import { pgTable, uuid, text, timestamp, bigint, integer, boolean, jsonb, date, primaryKey, index, unique, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, bigint, integer, boolean, jsonb, date, primaryKey, index, uniqueIndex, unique, foreignKey, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const users = pgTable("mdpy_users", {
   id: uuid().primaryKey().defaultRandom(),
@@ -84,3 +85,60 @@ export const cycleCompletion = pgTable("mdpy_cycle_completion", {
   primaryKey({ columns: [t.projectId, t.userId, t.cycleMonth, t.taskKey] }),
   foreignKey({ columns: [t.projectId, t.userId], foreignColumns: [members.projectId, members.userId] }).onDelete("cascade"),
 ]);
+
+// V16 admin-controlled verified accounts and premium access (netlify/functions/account.mjs, server/core.mjs).
+// Timestamps are epoch milliseconds, matching the V16 server code.
+export const v16Accounts = pgTable("accounts", {
+  id: text().primaryKey(),
+  email: text().notNull().unique(),
+  username: text().notNull(),
+  company: text().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: text().notNull(),
+  disabled: integer().notNull().default(0),
+  premiumUntil: bigint("premium_until", { mode: "number" }).notNull().default(0),
+  paymentState: text("payment_state").notNull().default("not recorded"),
+}, (t) => [check("accounts_role_check", sql`${t.role} in ('user','owner')`)]);
+
+export const v16Sessions = pgTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  accountId: text("account_id").notNull().references(() => v16Accounts.id, { onDelete: "cascade" }),
+  expires: bigint({ mode: "number" }).notNull(),
+}, (t) => [index("sessions_expiry").on(t.expires)]);
+
+export const v16Invites = pgTable("invites", {
+  tokenHash: text("token_hash").primaryKey(),
+  email: text().notNull(),
+  username: text().notNull(),
+  company: text().notNull(),
+  expires: bigint({ mode: "number" }).notNull(),
+}, (t) => [index("invites_expiry").on(t.expires)]);
+
+export const v16Requests = pgTable("requests", {
+  id: text().primaryKey(),
+  accountId: text("account_id").notNull().references(() => v16Accounts.id),
+  feature: text().notNull(),
+  status: text().notNull(),
+  created: bigint({ mode: "number" }).notNull(),
+  notified: integer().notNull().default(0),
+  decisionAt: bigint("decision_at", { mode: "number" }),
+}, (t) => [uniqueIndex("one_pending").on(t.accountId).where(sql`status = 'pending'`)]);
+
+export const v16Policies = pgTable("policies", {
+  feature: text().primaryKey(),
+  gated: integer().notNull(),
+}, (t) => [check("policies_gated_check", sql`${t.gated} in (0,1)`)]);
+
+export const v16Audit = pgTable("audit", {
+  id: text().primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  action: text().notNull(),
+  target: text().notNull(),
+  created: bigint({ mode: "number" }).notNull(),
+});
+
+export const v16Limits = pgTable("limits", {
+  id: text().primaryKey(),
+  count: integer().notNull(),
+  expires: bigint({ mode: "number" }).notNull(),
+});

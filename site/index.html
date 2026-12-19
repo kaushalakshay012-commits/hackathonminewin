@@ -1,1 +1,90 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyDPYojana — Plan with clarity</title><meta name="description" content="Daily and weekly planning, forecast diagnostics and task management for demand planners."><link rel="stylesheet" href="editorial.css"><script defer src="editorial.js"></script></head><body><header><nav><a class="brand" href="#"> <b class="logo">DP</b> MyDPYojana<span>.com</span></a><button id="menu" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="#features">Features</a><a href="#templates">Templates</a><a href="workspace.html">Login</a><a class="button" href="workspace.html">Open workspace</a></div></nav></header><main><section class="hero"><div><p class="eyebrow">THE DEMAND PLANNER'S DAILY WORKSPACE</p><h1>Your demand planning.<br>In one place.</h1><p class="lead">Review priorities, diagnose forecast exceptions and resolve planning issues in one focused workspace.</p><p>Made for demand planners with trust and authenticity.</p><div class="actions"><a class="button" href="#demo">Try interactive demo</a><a class="button secondary" href="workspace.html">Open workspace</a></div></div><div class="panel" id="demo"><div class="spread"><div><p class="eyebrow">YOUR PLANNER</p><h2 id="dayTitle">Today's schedule</h2></div><button id="reset">Reset demo</button></div><div class="tabs"><button data-mode="day" aria-pressed="true">Day</button><button data-mode="week" aria-pressed="false">Week</button></div><p class="muted">Drag tasks onto a time slot or use the time selector.</p><div id="schedule"></div><form id="capture"><label for="task">Quick capture</label><div class="actions"><input id="task" maxlength="100" required placeholder="Add a planning task"><button class="button">Add</button></div><label><input type="checkbox" id="repeat"> Repeat weekly</label></form><p id="notice" role="status"></p><button id="ics">Export calendar (.ics)</button><button id="clear">Clear local planner</button></div></section><section id="life"><p class="eyebrow">A DAY IN THE LIFE</p><h2>Find your rhythm.</h2><div class="tabs" id="phases"><button data-phase="Morning" aria-pressed="true">Morning</button><button data-phase="Deep Work" aria-pressed="false">Deep Work</button><button data-phase="Wind-Down" aria-pressed="false">Wind-Down</button></div><div class="panel" id="phaseText"></div></section><section id="hubs"><p class="eyebrow">FIVE FOCUSED WORKSPACES</p><h2>From forecast to resolution.</h2><div class="grid"><article class="panel"><p class="eyebrow">01</p><h3>My Day</h3><p>Priorities, overdue actions and planning cycle checklist.</p></article><article class="panel"><p class="eyebrow">02</p><h3>Service Desk</h3><p>Raise and resolve demand planning tickets.</p></article><article class="panel"><p class="eyebrow">03</p><h3>Forecast Doctor</h3><p>Analyze CSV forecasts, detect exceptions and create tickets.</p></article><article class="panel"><p class="eyebrow">04</p><h3>Planning Hub</h3><p>Calendar milestones, lifecycle tracking and impact calculations.</p></article><article class="panel"><p class="eyebrow">05</p><h3>Knowledge Hub</h3><p>Find published resolutions and investigation guidance.</p></article></div><p><a class="button" href="workspace.html">Open your workspace</a></p></section><section id="features"><p class="eyebrow">LESS ADMIN. MORE PLANNING.</p><h2>Everything in its place.</h2><div class="grid"><article class="panel"><h3>Calendar export</h3><p>Export your schedule to a calendar file. Import it into your preferred calendar; live sync is not connected.</p></article><article class="panel"><h3>Recurring tasks</h3><p>Set weekly repeats for forecast reviews and planning milestones.</p></article><article class="panel"><h3>Quick capture</h3><p>Capture a task without losing your train of thought.</p></article><article class="panel"><h3>Keyboard shortcuts</h3><p>Press Alt + N to focus quick capture.</p></article><article class="panel"><h3>Offline workspace</h3><p>Keep working locally after the site has been cached on your device.</p></article><article class="panel"><h3>Demand planning tools</h3><p>Open the existing ticket register, forecast diagnostics, NPI/PIPO tracker and knowledge base.</p><a href="workspace.html">Open workspace →</a></article></div></section><section id="templates"><p class="eyebrow">START WITH A STRUCTURE</p><h2>Templates for real work.</h2><label for="filter">Filter templates</label><select id="filter"><option>All</option><option>Planning</option></select><div class="grid" id="gallery"></div></section></main><footer>MyDPYojana.com · Made for demand planners with trust and authenticity. <a href="privacy.html">Privacy</a></footer><dialog id="preview"><h2 id="templateTitle"></h2><div id="templateBody"></div><div class="actions"><button id="apply" class="button">Add template tasks</button><button id="close">Close</button></div></dialog></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MyDPYojana — a dedicated service desk for demand planning teams. Manage forecast, data and enhancement tickets.">
+<meta name="theme-color" content="#142b43">
+<title>MyDPYojana | Demand Planning Service Desk</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script defer src="engine.js"></script><script defer src="storage.js"></script><script defer src="catalog.js"></script><script defer src="guest.js"></script><script defer src="planner.js"></script><script defer src="planner-ui.js"></script><script defer src="access.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="swipe.css">
+<script defer src="swipe.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><span class="mark">DP</span><span>MyDPYojana<small>Demand planning service desk</small></span></a>
+  <div class="topright"><span id="premiumStatus" class="account" hidden></span><span id="account" class="account" hidden></span><button id="projectSwitch" class="quiet" hidden>Projects</button><button id="signOut" class="quiet" hidden>Close profile</button></div>
+</header>
+<section id="entry" class="entry premium-entry" data-mode="landing">
+  <div class="entry-layout">
+    <div id="landingIntro" class="landing-intro">
+      <div class="intro-content">
+        <h1>Your demand planning.<br><span>In one place.</span></h1>
+        <p class="hero-description">A focused workspace to organize daily priorities, manage service tickets, diagnose forecast exceptions and track planning milestones.</p>
+        <p class="login-tagline">Made for demand planners with trust and authenticity.</p>
+      </div>
+    </div>
+    <div class="entry-card">
+      <div id="loginPanel">
+        <div class="entry-heading"><h2>Open your workspace</h2><p id="loginDescription">Create or open a local profile.</p></div>
+        <button id="guestMode" type="button" class="secondary wide guest-button"><span>Continue as guest</span><span aria-hidden="true">→</span></button>
+        <p class="guest-note">No details required. Guest work is temporary.</p>
+        <a class="primary wide verified-link" href="account.html">Verified account login / register</a><p class="divider-label">Or open an existing local profile</p>
+        <div class="profile-modes" role="group" aria-label="Profile options">
+          <button type="button" id="createMode" aria-pressed="true" disabled>New profile</button>
+          <button type="button" id="openMode" aria-pressed="false" disabled>Open profile</button>
+        </div>
+        <form id="loginForm" method="post">
+          <label for="username">Unique username</label>
+          <input id="username" placeholder="priya.sharma" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required aria-describedby="usernameNote">
+          <small id="usernameNote">3–24 letters, numbers, dots or underscores.</small>
+          <label for="company">Current company</label>
+          <input id="company" placeholder="Your company name" autocomplete="organization" maxlength="100" required>
+          <label for="email">Work email</label>
+          <input id="email" type="email" placeholder="you@company.com" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
+          <p id="authMessage" role="alert" aria-live="polite"></p>
+          <button id="continueProfile" class="primary wide" type="submit" disabled><span id="primaryLabel">Create profile</span><span aria-hidden="true">→</span></button>
+        </form>
+        <p class="storage-note">Saved only in this browser. Use a private device. Email isn’t verified.</p>
+        <p class="privacy-link"><a href="privacy.html">Privacy &amp; data use</a> · <a class="admin-link" href="/admin">Administrator login</a></p>
+      </div>
+      <div id="projectPanel" hidden>
+        <div class="entry-heading"><h1>Your projects</h1><p>Open a project or create one to get started.</p></div>
+        <details id="profileEdit" class="create-project" data-profile-only><summary id="profileSummary">My profile</summary>
+          <form id="profileForm" class="details-inner">
+           <label for="editCompany">Current company</label><input id="editCompany" autocomplete="organization" maxlength="100" required>
+           <label for="editEmail">Work email</label><input id="editEmail" type="email" maxlength="254" required>
+           <p>Changing these details keeps the same profile and its local projects.</p>
+           <button class="primary wide">Save profile</button>
+          </form>
+        </details>
+        <p id="projectStorageNote" class="local-note">Projects and memberships stay in this browser.</p>
+        <label for="projectSearch">Search your projects</label><input id="projectSearch" placeholder="Project name">
+        <div id="projectList" class="projects"></div>
+        <details class="create-project"><summary>Create a project</summary><form id="createForm" class="details-inner"><label for="newProject">Project name</label><input id="newProject" maxlength="100" required placeholder="Global Demand Planning"><label for="planApp">Planning system</label><select id="planApp" required></select><button class="primary wide" type="submit">Create project</button></form></details>
+        <details id="joinProject" class="create-project" data-profile-only><summary>Join a local project</summary><form id="joinForm" class="details-inner"><label for="joinCode">Project access code</label><input id="joinCode" required maxlength="32" placeholder="Code from a profile in this browser"><label for="requestRole">Request access</label><select id="requestRole"><option value="Planner">User / demand planner</option><option value="Support">Support consultant</option><option value="Admin">Administrator</option></select><button class="primary wide" type="submit">Request access</button><p>Only projects in this browser can be joined. The owner or an admin approves access.</p></form></details>
+        <button id="refreshProjects" class="quiet wide">Refresh projects</button>
+      </div>
+    </div>
+  </div>
+  <p class="entry-foot">MyDPYojana.com · Built exclusively for demand planning teams</p>
+</section>
+<div id="workspace" hidden>
+  <aside class="sidebar">
+    <div class="workspace-name"><div><b id="projectName"></b><small id="projectApp"></small></div></div>
+    <div class="rolebox"><label id="roleLabel">Your approved role</label><strong id="role"></strong></div>
+    <nav id="nav" aria-label="Workspace">
+      <button data-view="day" class="active">My Day</button><button data-view="tickets">Service Desk</button><button data-view="tools">Forecast Doctor</button><button data-view="calendar">Planning Hub</button><button data-view="knowledge">Knowledge Hub</button><div class="admin-nav" data-admin hidden><small>Administration</small><button data-view="users" data-profile-only>Members</button><button data-view="settings">Settings</button></div>
+    </nav>
+    <div class="sidebottom"><small>MyDPYojana</small></div>
+  </aside>
+  <main><p id="guestBanner" class="guest-banner" hidden>Guest workspace · Temporary work. Export your tickets before closing or refreshing.</p><div class="crumb"><span id="crumbProject"></span><span aria-hidden="true">/</span><strong id="crumbPage">My Day</strong></div><div id="content"></div></main>
+</div>
+<dialog id="ticketDialog" aria-labelledby="formTitle"><form id="ticketForm"><div class="modal-head"><div><h2 id="formTitle">New ticket</h2><p>Complete the required fields, then add relevant planning details.</p></div><button class="iconbtn" type="button" data-close="ticketDialog" aria-label="Close">×</button></div><div class="modal-body" id="formBody"></div><div class="modal-foot"><button class="secondary" type="button" data-close="ticketDialog">Cancel</button><button class="primary" type="submit">Save ticket</button></div></form></dialog>
+<dialog id="detailDialog"><div id="detailBody"></div></dialog>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+<input id="updateFile" type="file" accept=".csv,text/csv" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
