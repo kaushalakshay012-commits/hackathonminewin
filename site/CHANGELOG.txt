@@ -1,0 +1,21 @@
+v3 light interface — 19 December 2026
+- White and pale-blue theme, slate text, understated status colors.
+- Centered sign-in and project chooser; remove decorative content.
+- Compact seven-column register; Show all columns reveals the full thirteen-column worksheet.
+- Group CSV import/export/template and error reports in one menu.
+- Six required ticket fields visible; all planning and system context remains expandable; support fields remain role-scoped.
+- Mobile navigation, adjusted small-screen header, premium management in Settings.
+- V2 data model, business logic, CSV schemas, workflows and premium demo rules retained.
+- Regression checks: 48 passed, 0 failed, 5 blocked. No full browser/mobile visual test was possible.
+
+v2 regression repair — 19 December 2026
+- Corrected actual-calendar date validation and CSV quote/width/header errors.
+- Preserved all 37 planning context fields via CSV; full 45-column export.
+- Prevented repeated identical CSV records and added skipped-row error report.
+- Displayed all dashboard area categories and paginated ticket register.
+- Local membership/request/role handling replaces unrestricted self-selected role.
+- Added demo access approval, permission checks, limited support access, guarded owner/admin changes.
+- Premium demo preview is managed by authorized demo owner/admin; no payment is taken or claimed.
+- Protected status/resolution, assignment, member removal, calendar and import race paths.
+- Added local storage warning and atomic import rollback.
+- Added security-oriented static headers and accessible form labels.
